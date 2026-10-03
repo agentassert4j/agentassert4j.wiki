@@ -44,7 +44,6 @@ alias (Bash example; on Windows use the full command):
 alias agentassert4j='java -jar agentassert4j-cli-standalone-1.0.0.jar'
 ```
 
-
 ### 1.2 Cross-platform notes
 
 - **Paths**: CLI arguments accept forward slashes everywhere (`D:/path/to.db` is equivalent to the
@@ -147,6 +146,7 @@ Endpoint and auth shapes per protocol:
 | `openai-chat` | `https://api.deepseek.com` (any OpenAI-compatible endpoint) | Bearer |
 | `anthropic-messages` | `https://api.anthropic.com` or a vendor's Messages-compatible endpoint (e.g. `https://api.deepseek.com/anthropic`) | `x-api-key` + `anthropic-version` (client-provided) |
 | `openai-responses` | `https://api.openai.com` or `https://api.deepseek.com` | Bearer |
+
 ### 2.2 Starter properties (`application.yml`, prefix `agentassert4j`)
 
 The property tree mirrors the `agentassert4j.json` naming (`storage.url`), with every recording-domain
@@ -299,6 +299,7 @@ have nothing to leak. A server used purely for record/check/verify needs no key 
 `${ENV}` reference); the one-shot equivalent is `MY_LLM_API_KEY=... agentassert4j replay --re-drive`.
 
 ## 3. Database operations
+
 - **One file is the whole state**: backup = copy the file (prefer a write-quiesced window, or accept a
   point-in-time snapshot under append-only semantics).
 - **Append-only**: `interactions` is a history ledger; re-recording appends rather than overwrites — to
@@ -380,7 +381,6 @@ agentassert4j replay --ci --json
   print the pre-refusal report segments and guidance to stdout first. The same channel contract covers
   every command (schema list in §9).
 
-
 - **Budget pool** (in effect under `--re-drive`): `--max-total-calls/--max-total-tokens` caps the sum
   of all real re-drive calls in this run; once exhausted the remaining points are marked skipped and
   the run exits 2 (incomplete evidence must never masquerade as green).
@@ -448,6 +448,7 @@ agentassert4j:
 Spot check: start the app with `enabled=false` → run normal business calls → the database file does
 not exist (or gains no new records) — the recording side is confirmed off. The CLI analysis side is
 unaffected and keeps inspecting / accepting against existing databases.
+
 ## 6. Delivery-acceptance runbook
 
 Roles: the dev side (produces the evidence) and the acceptance side (the customer environment — model
@@ -683,6 +684,7 @@ verbs follow CI semantics (refuse on unestablished keys and point to establish, 
 writes). Full contract in `guide/spec/mcp.md`.
 
 ## 6.3 Model switches and thinking toggles
+
 Switching models, upgrading models, migrating vendors, shipping fine-tuned/distilled versions,
 turning deep thinking off for latency, prompt A/B, swapping a tool server's implementation — the
 shared question is "did behavior change, by how much, and at what price". The framework's answer: an
