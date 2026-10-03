@@ -26,7 +26,7 @@ The three-person team spends its days polishing the system prompt. Ops says "the
 
 AgentAssert4j exists to remove exactly this uncertainty. The idea, in plain words: with **zero changes to your business code**, the framework records every real LLM call verbatim from the side (**out-of-band recording**). For each kind of business behavior it captures a structured "behavior photo" of what the behavior currently looks like, and the photos you approve become the standard — the photo is called a **fingerprint**, the standard a **baseline**. A baseline is not a single photo; it is the **set** of behavior shapes you have approved (how that set grows is covered in Act 7.5). From then on, every prompt change gets re-run for real (**replay**) and compared item by item against the baseline; when the changed prompt runs for real again, the framework automatically pairs and aligns the new chain with the baseline chain per invocation and produces a step-by-step diff report. What changed is listed precisely; whether the change is what you wanted is decided by a human. The framework deliberately refuses to judge "better or worse" — "same or different" is a question a program can answer deterministically; "good or bad" is left to people. One picture shows the whole loop (the next twelve acts take each part of the picture apart):
 
-<img src="../assets/hero-loop.en.png" alt="The core loop: out-of-band recording into a single-file SQLite database, baseline establishment, replay --task producing a step-by-step diff report after a prompt change, accept / reject adjudication, export → verify delivery acceptance" width="860"/>
+<img src="assets/hero-loop.en.png" alt="The core loop: out-of-band recording into a single-file SQLite database, baseline establishment, replay --task producing a step-by-step diff report after a prompt change, accept / reject adjudication, export → verify delivery acceptance" width="860"/>
 
 Besides the framework itself embedded in the application, the package ships a **command-line tool**: available as a standalone jar (run directly with `java -jar`) or as a Maven dependency — see README for how to get it. The command is called `agentassert4j`, followed by subcommands and arguments; everything Xiao Wang does from here on goes through it. Each command is explained in place the first time it appears in the story — what it does, which arguments are required and which are optional — and the end of Part I carries a "command quick reference" you can flip back to whenever you forget one.
 
@@ -67,7 +67,7 @@ $ agentassert4j baseline --approver wang
 
 `baseline` is exactly what it says: this command establishes the standard for each kind of behavior. `--approver` declares who is responsible for this round of stamping; the approver name is persisted alongside the baseline as an audit trail. The argument is optional — when omitted, the current OS username is used. Real output of the first run (fictional demo database):
 
-<img src="../assets/cli-baseline.png" alt="baseline first run: line-by-line baseline established per invocation (real output from the demo database)" width="880"/>
+<img src="assets/cli-baseline.png" alt="baseline first run: line-by-line baseline established per invocation (real output from the demo database)" width="880"/>
 
 Inside, the command does three things in order. The first is **automatic classification**: the framework first checks whether a call has a **declared** business identity — the name the code reports for each invocation, or the application-wide default; a declaration wins when present (a prompt edit changes the template fingerprint at once, so the declaration is the only anchor whose identity survives editing). Undeclared calls are grouped by template hash: records produced from the same system prompt form one group (the "order lookup prompt" is one class, the "refund wording" another) — undeclared groups are first-class citizens all the same: replay and adjudication work on them, and the framework never forces anyone to declare. The second is extracting a **fingerprint** per invocation: a structured summary along four dimensions —
 
@@ -80,7 +80,7 @@ The first two dimensions are extracted fully automatically; the last two come fr
 
 Running `agentassert4j status` (check state) verifies the result: one line per invocation — identity code, which version the current standard is, whether a new photo awaits adjudication, which old versions are in the archive, and the human-readable name from the business side (an invocation without a declared name only gets a generated code). The real output looks like this (fictional demo database; all five invocations BASELINE):
 
-<img src="../assets/cli-status-baseline.png" alt="status output: invocation list and baseline states (all BASELINE after establishment; real output from the demo database)" width="820"/>
+<img src="assets/cli-status-baseline.png" alt="status output: invocation list and baseline states (all BASELINE after establishment; real output from the demo database)" width="820"/>
 
 Before this act closes, one point that runs through the whole book: the ID photo **does not ask where a capability came from**. ShopMate's current tools (`get_order`, `refund`) are written in Xiao Wang's own code; the day external tools arrive from the company's shared MCP service, or the team switches to an agent framework with a skill mechanism (when a skill triggers, the host injects instruction text into the conversation and registers its bundled scripts as tools), the framework still sees the same two things: an entry in the request's tool list, and a tool call in the answer. **Invisible at the protocol layer, fully visible at the behavior layer** — an MCP tool reaches the LLM exactly like a local function; the word "MCP" does not even exist in the request. Consequently, renaming an MCP tool or editing its description is, in nature, a prompt edit — and cannot escape the fingerprint either.
 
@@ -96,11 +96,11 @@ $ agentassert4j doctor
 
 `doctor` is the database health-check command. In one shot it reports three sections of deterministic facts — an **identity section** (skeleton families: shape-set and full-text variant counts; chains with multiple steps but no declared label; request-text families recurring across sessions), a **coverage section** (recorded-but-unestablished invocations; the count of records missing `template_hash`), and a **rules section** (malformed declarations in the rules file; rules configured for keys that never appear in the database). It states facts only — no verdicts, no establishment (the exit code is always 0 on normal completion and carries no gate semantics) — and that is all a zero-declaration team needs to see which invocations should get declarations and whether the database is clean before the first establishment. Add `--json` for programmatic consumption: the same facts leave as a single-line `agentassert4j.doctor/1` report (full counts, capped samples). The "recurring request-text families" row deserves a special mention: the same question recurring across sessions is the best candidate for a declared task key (`withMetadata("taskKey", <scenario id>)` — pairing gets more robust). Real output (fictional demo database):
 
-<img src="../assets/cli-doctor.png" alt="doctor: three-section health check — identity / coverage / rules; read-only, no verdicts (real output from the demo database)" width="880"/>
+<img src="assets/cli-doctor.png" alt="doctor: three-section health check — identity / coverage / rules; read-only, no verdicts (real output from the demo database)" width="880"/>
 
 The second is the **compliance declarations**. The first two fingerprint dimensions are fully automatic; the last two (content rules, constrained behavior) come from the team's declarations, written in `agentassert4j-rules.json`: under each invocation label, a set of `requiredKeywords` (must appear), `forbiddenKeywords` (must not appear), `regexPatterns` (must match), and `behaviors` (built-in behavioral constraints — e.g. `jsonOutput` means the output must be JSON, `mustUseChinese` means the answer must be in Chinese; 8 in total, and `agentassert4j rules` lists every built-in behavior with writing examples in one command). Declarations are archived together with the baseline fingerprint, so every later judgment is "baseline declarations vs. the current answer sheet" — the declarations are universal constraints that "every legitimate response of this invocation must satisfy," not the branch shape of one particular answer. Two disciplines are planted now: a misspelled behavior name is called out explicitly at load time (typos no longer pass silently; the legal list ships with the warning), and an invalid regex is treated as "no match" — a broken rule shows up as a visible failure in every result instead of quietly passing. Real output of the `rules` command (demo database):
 
-<img src="../assets/cli-rules.png" alt="rules command: built-in constrained-behavior catalog and rules-file examples (real output from the demo database)" width="880"/>
+<img src="assets/cli-rules.png" alt="rules command: built-in constrained-behavior catalog and rules-file examples (real output from the demo database)" width="880"/>
 
 > **Where this thread leads**: how dimensions 3/4 are judged → Chapter 6; task discipline (the tasks section) → Chapter 11.
 
@@ -126,7 +126,7 @@ $ agentassert4j accept
 
 `accept` is the adjudication command: bare adjudicates **all pending candidates** at once (`--invocation` narrows it to a single invocation), adding the differing new shape **to that invocation's approved set** (v2 — the entire previous set is archived automatically and can be rolled back as a whole at any time). The short form from status (`label@8chars`) pastes into `--invocation` as well. Not happy with it? `reject` — the candidate is discarded and the approved set stays untouched. Real output of adjudicating one candidate (demo database; the diff detail names each field, the candidate is appended as v2, and the previous set is archived):
 
-<img src="../assets/cli-accept.png" alt="accept adjudication: candidate diff detail + appended as v2 with the previous set archived (real output from the demo database)" width="880"/>
+<img src="assets/cli-accept.png" alt="accept adjudication: candidate diff detail + appended as v2 with the previous set archived (real output from the demo database)" width="880"/>
 
 Nowhere in this chain does the framework say "this answer is better/worse." It states facts only: what matches, what differs, in which dimension, in which field. The direction call was Xiao Wang's.
 
@@ -142,15 +142,15 @@ $ agentassert4j replay
 
 With no arguments, the framework does two things **project-wide**. First, **drift detection**: for each invocation it compares "the template identity at the time the baseline was approved" against "the template identity of the latest recorded records," and names every changed prompt and every drift point on the spot. Second, **per-task alignment**: for each task, the latest chain and the second-newest chain are paired per invocation — steps the baseline executed but the new chain lacks are marked "missing step"; extra steps in the new chain are marked "added step"; steps on both sides are compared fingerprint by fingerprint. The pairing subject is the **invocation** (the declared label) — the two sides of the same invocation may run different prompt versions and still pair and judge normally, with a "cross-version pair" note at line start (behavior comparison across a version switch carries a confounding variable; for controlled re-checks use `--re-drive` to re-drive point by point). Unlabeled steps pair on the full key, and no cross-version pairing is guessed. Differences in text wording are listed separately and flagged "low confidence" — the model's wording naturally wavers between two runs; structure is the trustworthy comparison surface. A real alignment report looks like this (fictional demo database — one missing step, one added step, one structural change, each named; exit 1):
 
-<img src="../assets/cli-align-report.png" alt="replay --task real alignment report: PASS 3 | CHANGED 1 | missing 1 | added 1" width="880"/>
+<img src="assets/cli-align-report.png" alt="replay --task real alignment report: PASS 3 | CHANGED 1 | missing 1 | added 1" width="880"/>
 
 Tasks need no registration and no declaration — **a task chain is simply "the run of calls in the same session triggered by one user request,"** derived by the framework from recorded data on the spot. If the orchestration system knows its scenario ID, it can also declare the task key explicitly at recording time for more robust pairing.
 
 To have the framework re-drive recorded inputs through each point's new template for a **controlled re-check** (no real release; directly verify how the new wording behaves in historical context), add `--re-drive`: each drift point takes its own latest archived full template text and makes one real call against the recorded input. `--dry-run` first shows the quote; `--max-total-calls` / `--max-total-tokens` cap the whole re-check with a budget pool. When evidence is incomplete, the exit code tells the truth (Act 7). Real output of both dry runs (demo database; the re-drive-quote example environment has no API key configured, so the warning line shows honestly):
 
-<img src="../assets/cli-dry-run.png" alt="replay --task --dry-run: drift set and alignment plan rehearsal, zero calls, zero establishment" width="880"/>
+<img src="assets/cli-dry-run.png" alt="replay --task --dry-run: drift set and alignment plan rehearsal, zero calls, zero establishment" width="880"/>
 
-<img src="../assets/cli-re-drive-dry-run.png" alt="replay --task --re-drive --dry-run: re-drive plan and cost quote" width="880"/>
+<img src="assets/cli-re-drive-dry-run.png" alt="replay --task --re-drive --dry-run: re-drive plan and cost quote" width="880"/>
 
 > **Where this thread leads**: how task chains are derived from recorded data → Chapter 11; alignment and missing/added verdicts → Chapter 11; controlled re-drive and drift disposition → Chapter 11.
 
@@ -164,11 +164,11 @@ $ agentassert4j replay
 
 Drift detection puts the blast radius on the table: **who is using the changed prompt**, named invocation by invocation (a template identity changed is simply changed), and the actual blast radius is presented by measured per-task alignment — which invocations handed tools to each other within the same session (order lookup followed by refund is one connected behavior), all visible at a glance. Default alignment is full-scope and zero-call, so "who is affected" needs no sampling or trimming tricks: affected tasks are aligned one by one, differences named one by one, candidates recorded where they belong, and drift points whose behavior did not change are absorbed automatically. Real project-wide output (demo database):
 
-<img src="../assets/cli-replay.png" alt="bare replay project-wide output: drift points, per-task alignment, candidate registration, automatic absorption (real output from the demo database)" width="880"/>
+<img src="assets/cli-replay.png" alt="bare replay project-wide output: drift points, per-task alignment, candidate registration, automatic absorption (real output from the demo database)" width="880"/>
 
 Worth emphasizing: none of these views is an asset carefully maintained by some separate component — they are all **derivations** of recorded data. Drift detection recomputes on the spot at every run; the value-provenance graph is rebuilt from interaction data and rendered live by `agentassert4j graph show` — nodes/edges in short form, HIGH edges carrying evidence (the matched value plus its source/target record pair: see in one step "where this value originally came from"), and a legend mapping short forms to full keys verbatim; read-only, never persisted. Always consistent with the recorded data; never lies. Real output of `graph show` (demo database):
 
-<img src="../assets/cli-graph.png" alt="graph show: the value-provenance graph rebuilt live from recorded data — short-form nodes, HIGH edges with evidence, and the legend (real output from the demo database)" width="880"/>To make the re-check cheaper, `--task`/`--invocation` narrow the disposition to the range you care about at any time — the detection report remains project-wide; only the disposition (absorption / candidate registration) applies to the narrowed hits.
+<img src="assets/cli-graph.png" alt="graph show: the value-provenance graph rebuilt live from recorded data — short-form nodes, HIGH edges with evidence, and the legend (real output from the demo database)" width="880"/>To make the re-check cheaper, `--task`/`--invocation` narrow the disposition to the range you care about at any time — the detection report remains project-wide; only the disposition (absorption / candidate registration) applies to the narrowed hits.
 
 > **Where this thread leads**: where edges come from → Chapter 10; the graph's lifecycle (who reads, who writes) → Chapter 10; drift detection's three-way identity shapes → Chapter 10.
 
@@ -182,7 +182,7 @@ $ agentassert4j rollback --invocation refund --version v3
 
 `rollback` does what it says: restores the approved set of the given invocation **as a whole** to a historical snapshot. Both arguments are **required** — `--invocation` names the invocation, `--version` names the version to return to; the legal values are visible in the archived-versions column of the `status` list. The v3 snapshot in the archive is restored verbatim as the current set — every accept archived the entire set at that moment, precisely for today. (Rolling back to the currently active version is refused with a pointer to `reject` — that is not a rollback, that is discarding an in-flight candidate.) Real output (demo database):
 
-<img src="../assets/cli-rollback.png" alt="rollback: restore the given invocation's baseline to an archived version (real output from the demo database)" width="880"/>
+<img src="assets/cli-rollback.png" alt="rollback: restore the given invocation's baseline to an archived version (real output from the demo database)" width="880"/>
 
 Another time, the framework upgraded its fingerprint extraction algorithm — every baseline records "which comparison-algorithm version stamped it," and after the upgrade old books and new books disagree. `replay` **refuses to judge** outright (exit code 2): "these baselines were approved by an older algorithm version; refusing to reinterpret them with the new one — rebuild explicitly." Xiao Wang runs `baseline --force`: `--force` is the establish command's forced-restamp switch (without it, establish never overwrites an existing baseline). It re-extracts fingerprints with the current algorithm and stamps them as a new version; the old ones are archived automatically. Why refuse instead of warn? Because re-measuring old photos with a new ruler yields conclusions that are quietly untrustworthy — better to stop and demand an explicit human decision.
 
@@ -202,13 +202,13 @@ $ agentassert4j replay --ci --json
 
 The exit code speaks for him: **0** no differences; **1** differences exist (a human should adjudicate); **2** usage or infrastructure failure — for instance every case timed out, which is an environment problem, not a behavior regression, and must not be misread by CI as a red light. Alignment and controlled re-drive share this contract, plus one more clause: missing and added steps count as differences (exit 1); when a run stops partway (budget exhausted, steps skipped) the evidence is incomplete and that is a 2 — **skipped work may never impersonate a green light**. A real gated run looks like this (demo database: a real behavior difference exists → exit 1; the machine report lands line by line on stdout):
 
-<img src="../assets/cli-replay-ci.png" alt="replay --ci --json live run: task-report/1 line-by-line machine report on stdout (real output from the demo database)" width="880"/>
+<img src="assets/cli-replay-ci.png" alt="replay --ci --json live run: task-report/1 line-by-line machine report on stdout (real output from the demo database)" width="880"/>
 
 One day a colleague's PR lights CI up with a 2, and the reason field reads: "invocation X has recorded interactions but no baseline; `--ci` refuses to judge." This guards against a classic accident: CI auto-establishing baselines for unbaselined invocations and comparing against itself, producing a pile of **green lights no human ever reviewed**. A baseline must pass through a human before the gate is credible.
 
 Two small toolbox items while we are here: `agentassert4j completion > agentassert4j.bash` generates a bash completion script (zsh-compatible via bashcompinit), and every subcommand has a short alias (`s`/`b`/`a`/`g`/`v`/`d`/`c` and `rp`/`rj`/`rb`/`ru`/`au`/`m` — the full names always remain, visible in `--help`); `agentassert4j --version` prints the framework version. The completion script looks like this (excerpt):
 
-<img src="../assets/cli-completion.png" alt="the bash completion script generated by completion (excerpt)" width="880"/>
+<img src="assets/cli-completion.png" alt="the bash completion script generated by completion (excerpt)" width="880"/>
 
 > **Where this thread leads**: the exit-code contract → Chapter 9; the `--json` channel contract → Chapter 9; task-domain reports → Chapter 11.
 
@@ -248,15 +248,15 @@ $ agentassert4j baseline export --out acceptance-pack.json
 
 `baseline export` packs the **approved baseline truth** into one JSON: for each task chain, per invocation, one step carrying the invocation key and the **structural fingerprint** (= the profile's approved shape set — the same source of truth as the CI gate), with the chain's last record per group serving as the evidence anchor — tool names, parameter types, output field paths and types, rule keywords. When a chain's final behavior does not match the promise (an in-flight candidate is unadjudicated, or the chain-final shape ≠ the approved fingerprint), export warns on the spot and counts `unadjudicatedSteps` — adjudicate first, then export; do not hand over an unaligned promise. Note that the pack is **naturally free of sensitive content**: no verbatim user inputs or outputs, no template text; the declared rules section travels with the pack (rules are assertions, not prompts) — structural fingerprints plus the declaration section form the sanitized "shape of the behavior." The pack also carries the development side's model names, the judgment-semantics version, and a file fingerprint (SHA-256); the two sides reconcile on the latter. Attaching human-readable samples is allowed too — `--include-samples` appends input/output samples per step, **forcibly** put through the strictest masking (every sensitive field becomes `***`); judgments never consume the samples — they exist only for the acceptance reviewer to flip through. Exporting inside a pipeline, add `--json`: stdout gets a one-line `agentassert4j.export-report/1` metadata report (output path / task-chain count / step count / SHA-256 / excluded chains) that CI can reconcile automatically. Real output of the export (demo database):
 
-<img src="../assets/cli-export.png" alt="baseline export: the acceptance pack written, with SHA-256 and task-chain/step counts (real output from the demo database)" width="880"/>
+<img src="assets/cli-export.png" alt="baseline export: the acceptance pack written, with SHA-256 and task-chain/step counts (real output from the demo database)" width="880"/>
 
 The two-sided flow of the whole delivery acceptance:
 
-<img src="../assets/acceptance-flow.en.png" alt="Delivery acceptance flow: the development side exports the acceptance pack → SHA-256 reconciliation in transit → the acceptance side runs real executions → verify produces the report" width="860"/>
+<img src="assets/acceptance-flow.en.png" alt="Delivery acceptance flow: the development side exports the acceptance pack → SHA-256 reconciliation in transit → the acceptance side runs real executions → verify produces the report" width="860"/>
 
 The acceptance team takes the pack and runs the acceptance requests for real in the customer environment (this is operated by the acceptance reviewer — the framework does not drive the product's entry points). Unsure whether the local chains match the pack? Run `verify --dry-run` first: it only loads the pack and lists how each task pairs with local chains, plus cross-model notes — zero judgments, zero writes (real output from the demo database). Then:
 
-<img src="../assets/cli-verify-dry-run.png" alt="verify --dry-run: pack task × local chain pairing rehearsal with cross-model notes (real output from the demo database)" width="880"/>
+<img src="assets/cli-verify-dry-run.png" alt="verify --dry-run: pack task × local chain pairing rehearsal with cross-model notes (real output from the demo database)" width="880"/>
 
 ```
 $ agentassert4j verify --pack acceptance-pack.json --report verify-report.md
@@ -264,7 +264,7 @@ $ agentassert4j verify --pack acceptance-pack.json --report verify-report.md
 
 `verify` is one of the top-level commands and strictly read-only — it imports the pack, compares, writes a report, and puts nothing into the local database. The comparison logic is the same machine as Act 4's real comparison: the pack's fingerprints are the baseline side; fingerprints freshly extracted from locally recorded task chains are the current side; aligned step by step per invocation. The report states three things plainly: per step, match or deviation (structural deviations are real problems); when the development side and the local model differ, it flags **cross-model acceptance** — text wording differences are expected, and structural verdicts remain valid; tasks present in the pack but never executed locally are listed as **coverage gaps** (incomplete evidence may never impersonate a pass). That markdown report is the delivery evidence itself. Real output of the summary (demo database):
 
-<img src="../assets/cli-verify.png" alt="verify summary: per-task verdict lines, cross-model flags, SHA-256 reconciliation, report written (real output from the demo database)" width="880"/>
+<img src="assets/cli-verify.png" alt="verify summary: per-task verdict lines, cross-model flags, SHA-256 reconciliation, report written (real output from the demo database)" width="880"/>
 
 > **Where this thread leads**: the pack format and version guards → Chapter 12; verify's matching and exit codes → Chapter 12.
 
