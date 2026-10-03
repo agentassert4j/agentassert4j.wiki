@@ -22,7 +22,7 @@ The framework comes in two halves that deploy separately:
 The two sides are decoupled by **a single SQLite file**: the application process writes it, the CLI
 process reads it. No service, no port, no external dependency.
 
-<img src="assets/deployment.en.png" alt="Deployment shapes: the recording side runs out-of-band inside the app process and writes agentassert4j.db; the analysis side is a separate CLI process reading the same file" width="760"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/deployment.en.png" alt="Deployment shapes: the recording side runs out-of-band inside the app process and writes agentassert4j.db; the analysis side is a separate CLI process reading the same file" width="760"/>
 
 The default database path is the same on both sides — `~/.agentassert4j/agentassert4j.db`. Point both
 sides explicitly at the application's persistent directory in the main config / starter properties.
@@ -227,7 +227,7 @@ builder inside a `@Bean` method — the framework ships no second file format.
 The `rules` command lists all built-in behavior names and the rules-file syntax at any time (genuine
 output on the demo database):
 
-<img src="assets/cli-rules.png" alt="rules command: the built-in behavior catalog and an agentassert4j-rules.json example" width="880"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-rules.png" alt="rules command: the built-in behavior catalog and an agentassert4j-rules.json example" width="880"/>
 
 > **When declarations take effect**: rules bind **at the moment they are pinned into a baseline** —
 > `baseline`/`--force` seeding, or `accept` adding to the set (the candidate fingerprint is extracted
@@ -346,7 +346,7 @@ have nothing to leak. A server used purely for record/check/verify needs no key 
   expectation mismatches) — use it to add declarations when onboarding zero-declaration, or to
   self-check before first establish; read-only, judges nothing, establishes nothing.
 
-<img src="assets/cli-doctor.png" alt="doctor: three deterministic health sections — identity / coverage / rules (read-only, no judging, no establishing)" width="880"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-doctor.png" alt="doctor: three deterministic health sections — identity / coverage / rules (read-only, no judging, no establishing)" width="880"/>
 
 ## 4. CI gating recipes
 
@@ -380,7 +380,7 @@ agentassert4j replay --ci --json
   print the pre-refusal report segments and guidance to stdout first. The same channel contract covers
   every command (schema list in §9).
 
-<img src="assets/cli-replay-ci.png" alt="replay --ci --json live run: task-report/1 line-by-line segmented report, exit 1 gate red" width="880"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-replay-ci.png" alt="replay --ci --json live run: task-report/1 line-by-line segmented report, exit 1 gate red" width="880"/>
 
 - **Budget pool** (in effect under `--re-drive`): `--max-total-calls/--max-total-tokens` caps the sum
   of all real re-drive calls in this run; once exhausted the remaining points are marked skipped and
@@ -411,9 +411,9 @@ agentassert4j replay --ci --json
   gates on the exit code — structural verdicts hold across models, and with `crossModel:true` wording
   diffs are annotated as expected (full recipe in §6).
 
-<img src="assets/cli-dry-run.png" alt="replay --task --dry-run: drift set and alignment plan preview — no LLM calls, no establishing, no disposition" width="720"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-dry-run.png" alt="replay --task --dry-run: drift set and alignment plan preview — no LLM calls, no establishing, no disposition" width="720"/>
 
-<img src="assets/cli-re-drive-dry-run.png" alt="replay --task --re-drive --dry-run: re-drive plan and cost quote; the example environment has no key configured, the warning line is visible as-is" width="720"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-re-drive-dry-run.png" alt="replay --task --re-drive --dry-run: re-drive plan and cost quote; the example environment has no key configured, the warning line is visible as-is" width="720"/>
 
 - **Stability probe (`--member-check`)**: the measuring stick before approving into the set — the
   task's latest chain is compared one by one against its most recent historical chains (window 5 by
@@ -455,7 +455,7 @@ Roles: the dev side (produces the evidence) and the acceptance side (the custome
 and deployment may differ). For the acceptance-side CLI, carry the standalone jar in the delivery kit
 (see §1.1); it requires only a JRE 8+.
 
-<img src="assets/acceptance-flow.en.png" alt="Acceptance flow: dev side exports the pack → SHA-256 reconciliation → acceptance side really executes → verify report" width="760"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/acceptance-flow.en.png" alt="Acceptance flow: dev side exports the pack → SHA-256 reconciliation → acceptance side really executes → verify report" width="760"/>
 
 **Dev side:**
 
@@ -469,7 +469,7 @@ and deployment may differ). For the acceptance-side CLI, carry the standalone ja
    exclusion is an export guard: clean that chain's baseline or fix the rules declaration first, then
    re-export;
 
-<img src="assets/cli-export.png" alt="baseline export: the acceptance pack written to disk with SHA-256 and task-chain/step counts" width="880"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-export.png" alt="baseline export: the acceptance pack written to disk with SHA-256 and task-chain/step counts" width="880"/>
 
 3. If **chain-end shapes are unadjudicated or candidates are in flight** at export time, the export
    warns and writes `unadjudicatedSteps` counts into the report (in-flight candidates count
@@ -509,7 +509,7 @@ skipped.
    (when unsure how local chains pair with the pack, add `--dry-run` first — pairing and cross-model
    annotations only, zero judgment, zero writes).
 
-<img src="assets/cli-verify-dry-run.png" alt="verify --dry-run: pack tasks × local chains pairing preview (cross-model annotations), zero judgment zero writes" width="880"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-verify-dry-run.png" alt="verify --dry-run: pack tasks × local chains pairing preview (cross-model annotations), zero judgment zero writes" width="880"/>
 
 3. Reading the verdicts:
    - Structural deviations (tool set / parameter types / output structure) = **real findings** → back
@@ -538,7 +538,7 @@ skipped.
    the markdown report is the delivery evidence itself — archive it together with the pack file's
    SHA-256.
 
-<img src="assets/cli-verify.png" alt="verify summary: per-task verdict lines + cross-model annotation + SHA-256 reconciliation, markdown report written to disk" width="880"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-verify.png" alt="verify summary: per-task verdict lines + cross-model annotation + SHA-256 reconciliation, markdown report written to disk" width="880"/>
 
 **Exit codes**: `0` all structures agree ｜ `1` a structural deviation exists (including missing/added
 steps) ｜ `2` version-guard refusal / coverage gap / usage error.
@@ -558,7 +558,7 @@ agentassert4j audit              # human listing: [verb] key version + actor + U
 agentassert4j audit --json       # agentassert4j.audit/1 machine report (writes array)
 ```
 
-<img src="assets/cli-audit.png" alt="audit: the full governance-event timeline — establish/collect/accept/rollback checkable one by one, actor and code anchor in the listing (genuine demo-database output)" width="560"/>
+<img src="https://raw.githubusercontent.com/wiki/agentassert4j/agentassert4j/assets/cli-audit.png" alt="audit: the full governance-event timeline — establish/collect/accept/rollback checkable one by one, actor and code anchor in the listing (genuine demo-database output)" width="560"/>
 
 Of the six verbs, `collect` has the narrowest trigger surface: when replay's alignment judges a
 same-key template-identity drift PASS (no behavioral difference), the framework folds it in
