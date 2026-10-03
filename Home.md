@@ -8,7 +8,8 @@ The wiki is the English documentation surface; the Chinese mirror lives on
 
 - [Operations Handbook](Operations-Handbook) — deployment, configuration reference, CI gating recipes,
   delivery-acceptance runbook, MCP integration, troubleshooting
-- [Framework Panorama](Framework-Panorama) — the technical tour and learning path
+- [Hands-on Tutorial](Tutorial) — the full lifecycle in one walkthrough
+- [Architecture](Architecture) — the code map for contributors
 - [A Behavior-Regression Loop for AI](AI-Behavior-Regression-Loop) — why deterministic verdicts fit
   self-correction loops
 - [CLI Reference](CLI-Reference) — every command, aliases and the exit-code contract
