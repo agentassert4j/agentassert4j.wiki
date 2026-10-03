@@ -6,7 +6,7 @@
 
 **Contents**: [1. Deployment shapes](#1-deployment-shapes) ｜ [2. Configuration reference](#2-configuration-reference) ｜ [3. Database operations](#3-database-operations) ｜
 [4. CI gating recipes](#4-ci-gating-recipes) ｜ [5. Production packaging](#5-production-packaging) ｜ [6. Delivery-acceptance runbook](#6-delivery-acceptance-runbook) ｜
-[7. Troubleshooting](#7-troubleshooting) ｜ [8. Minimal recording contract](#8-minimal-recording-contract) ｜ [9. Version & compatibility semantics](#9-version-compatibility-semantics)
+[7. Troubleshooting](#7-troubleshooting) ｜ [8. Minimal recording contract](#8-minimal-recording-contract) ｜ [9. Version and compatibility semantics](#9-version-and-compatibility-semantics)
 
 ---
 
@@ -179,17 +179,17 @@ builder inside a `@Bean` method — the framework ships no second file format.
 {
   "invocations": {
     "refund": {
-      "requiredKeywords": ["退款"],
+      "requiredKeywords": ["refund"],
       "forbiddenKeywords": [],
-      "regexPatterns": [{ "pattern": "订单号[:：]?\\d+", "description": "必须回显订单号" }],
+      "regexPatterns": [{ "pattern": "order[:#]?\\s?\\d+", "description": "must echo the order number" }],
       "behaviors": ["nonEmptyOutput"]
     }
   },
   "tasks": {
     "refund-flow": {
-      "requiredSteps": ["提交退款"],
-      "requiredOrder": ["意图识别", "查询订单", "提交退款"],
-      "steps": { "查询订单": { "min": 1, "max": 3 } }
+      "requiredSteps": ["submit-refund"],
+      "requiredOrder": ["identify-intent", "query-order", "submit-refund"],
+      "steps": { "query-order": { "min": 1, "max": 3 } }
     }
   }
 }
@@ -858,7 +858,7 @@ prompts. Each step answers one question:
    template versions and task rules gain step names to reference. Multi-step chains with no labels at
    all show up in doctor's "multi-step unlabeled chains" count.
 2. **Task key (`taskKey`)** — "which business scenario does this chain belong to". At recording time
-   write `{"taskKey":"查订单"}` into `metadata` (or let the chain's first userInput be the scenario
+   write `{"taskKey":"order-inquiry"}` into `metadata` (or let the chain's first userInput be the scenario
    name — declaration outranks derivation). Once declared, multiple executions of the same scenario
    across sessions pair automatically as "rounds of one task"; alignment / member checks / task rules
    all operate per task. Repeated-but-undeclared request-text families show up in doctor's "repeated
@@ -911,7 +911,7 @@ Three integration-shape facts verified against a real host (spring-ai-alibaba / 
   host has no usable narrowing tool (buckets are shared, task keys indistinguishable) — declare
   first, share second.
 
-## 9. Version & compatibility semantics
+## 9. Version and compatibility semantics
 
 | Identifier | Current value | Semantics |
 |------------|---------------|-----------|
