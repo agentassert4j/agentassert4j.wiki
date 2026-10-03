@@ -2,8 +2,8 @@
 
 > One continuous walkthrough of the full lifecycle — wiring, recording, baselining, iterating,
 > gating, re-driving, delivering, auditing. Every command and every output block is genuine CLI
-> output captured from the demo database (a fictional "ShopMate" customer-service bot; data in
-> `doc-tools/`), so what you see here is what you will see on your machine.
+> output captured from the demo database (a fictional "ShopMate" customer-service bot), so what you
+> see here is what you will see on your machine.
 > Companion reading: [README](https://github.com/agentassert4j/agentassert4j/blob/main/../README.md) for the five questions, [operations handbook](https://github.com/agentassert4j/agentassert4j/blob/main/../OPERATIONS.md)
 > for task-oriented reference, [ARCHITECTURE](https://github.com/agentassert4j/agentassert4j/blob/main/../ARCHITECTURE.md) for the code map.
 
@@ -127,8 +127,8 @@ Read the report in three layers:
   new template) — and because behavior did not change, the framework **collected** it automatically:
   template-only drift with a PASS alignment never interrupts you.
 - **Alignment** pairs the two real chains step by step: `check-logistics` returns the same tool call
-  with an **added output field** (`delivery.promise` — the new delivery-promise prompt) → a behavior
-  change, registered as a **candidate**; `submit-refund` disappeared from the chain (**missing**);
+  with an **added output field** (`delivery.promise`, a delivery-promise appearing in the output
+  structure) → a behavior change, registered as a **candidate**; `submit-refund` disappeared from the chain (**missing**);
   `claims-inquiry` appeared (**added**).
 - **The verdict reads structural fingerprints only** — wording differences are shown to humans as
   low-confidence references, never judged.
@@ -281,9 +281,9 @@ harness's permission system; the framework contributes transparency and after-th
 
 For the reasoning behind the machinery — why the verdict is 100% deterministic (no LLM-as-judge),
 why fingerprints read only structural dimensions, why recording would rather drop data than block a
-business request, why the core depends on nothing but `java.base` — see the architecture chapter
-below and the per-domain contracts in `guide/spec/` (the authoritative behavior specs, in Chinese).
-A code-level map lives in [ARCHITECTURE.md](https://github.com/agentassert4j/agentassert4j/blob/main/../ARCHITECTURE.md).
+business request, why the core depends on nothing but `java.base` — the code-level map is
+[ARCHITECTURE.md](https://github.com/agentassert4j/agentassert4j/blob/main/../ARCHITECTURE.md) and the per-domain behavior contracts live in `guide/spec/`
+(the authoritative specs, in Chinese).
 
 The trade-offs in one table:
 

@@ -1,8 +1,8 @@
 # AgentAssert4j Operations & Delivery Handbook
 
 > The hands-on handbook for deployment, operations and delivery engineers. For concepts and the full
-> command semantics see [README.md](https://github.com/agentassert4j/agentassert4j/blob/main/README.md); for the architecture tour see
-> [guide/tutorial.md](Tutorial).
+> command semantics see [README.md](https://github.com/agentassert4j/agentassert4j/blob/main/README.md); for the lifecycle walkthrough see
+> [guide/tutorial.md](Tutorial) and for the code map [ARCHITECTURE.md](Architecture).
 
 **Contents**: [1. Deployment shapes](#1-deployment-shapes) ｜ [2. Configuration reference](#2-configuration-reference) ｜ [3. Database operations](#3-database-operations) ｜
 [4. CI gating recipes](#4-ci-gating-recipes) ｜ [5. Production packaging](#5-production-packaging) ｜ [6. Delivery-acceptance runbook](#6-delivery-acceptance-runbook) ｜

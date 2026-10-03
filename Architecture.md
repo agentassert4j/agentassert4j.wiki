@@ -54,9 +54,9 @@ Key semantic anchors, all deterministic (no LLM in the verdict path, ever):
 
 | Package | Owns | Notable types |
 |---------|------|---------------|
-| `model` | wire-domain value objects | `InteractionRecord`, `ToolCall` (tri-state `Boolean success`), `RecorderConfig` |
-| `spi` | the extension seams (≤5 methods each) | `StorageRepository`, `LlmClient`, capture interfaces |
-| `algorithm` | deterministic engines | `InvocationResolver`, `FingerprintExtractor`, comparison pipeline |
+| `model` | wire-domain value objects | `InteractionRecord`, `ToolCall` (tri-state `Boolean success`), `InvocationProfile`, `DeterministicFingerprint` |
+| `spi` | the extension seams | `StorageRepository` (composes seven role stores: write/query/invocation/template/archive/governance/health), `LlmClient`, `RecordingInterceptor` — interfaces stay ≤5 methods each |
+| `algorithm` | deterministic engines | `InvocationResolver`, `FingerprintExtractor`, `DeterministicComparator`, `DriftDetector`, `BaselineManager`, `InMemoryDependencyGraph` |
 | `result` | verdict/report models | comparison results, drift/alignment reports, verdict enums |
 | `util` | pure helpers | `HashUtil`, `RecursiveJsonParser` (depth-capped, degradation-safe), `TextDiffUtils` |
 | `config` | JSON config parsing | `agentassert4j.json` / rules-file readers, safe defaults |
